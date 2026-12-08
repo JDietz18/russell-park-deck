@@ -176,7 +176,10 @@ figcaption{font-size:var(--fs-small);line-height:1.4;color:var(--mut);margin-top
 body.share #mode,body.share #sources,body.share #proof,body.share #reviewCount,body.share #outlineHelp,body.share #outlineGrid small{display:none}
 .tagline{font-family:var(--display);font-weight:800;font-size:calc(var(--fs-lede)*.92);letter-spacing:.01em;color:#fff;display:flex;align-items:center;gap:.8em;margin-top:calc(var(--u)*.6)}
 .tagline::before{content:'';width:calc(var(--u)*3.4);height:3px;background:var(--sun);flex-shrink:0}
-.tagline em,.s-foot .org em{font-style:italic;color:var(--sun)}
+.tagline em,.s-foot .org em{font-style:normal;color:var(--sun)}
+.tagline i,.s-foot .org i,.pw i{font-style:italic}
+.s-foot .org{text-transform:none;letter-spacing:.04em;font-size:calc(var(--fs-label)*1.12)}
+.pw{text-transform:none;letter-spacing:.04em;font-size:1.1em}
 .scene:not(.dark) .s-foot .org em{color:var(--head)}
 .k-confirm th,.k-confirm td{padding-block:calc(var(--u)*.6)}
 .mosaic{display:grid;grid-template-columns:2.1fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(var(--u)*1.1);height:calc(var(--u)*28)}
@@ -570,7 +573,7 @@ const ALT={hero:'Dutch Village design rendering',plan:'City of Baytown supplied 
 const KIND={hero:'Rendering',plan:'Supplied plan',climb:'Rendering',ground:'Rendering',overhead:'Rendering',site:'Site photograph',tree:'Site photograph',home:'Manufacturer photograph',fort:'Manufacturer rendering',woodland:'Supplied reference',shade:'Site photograph',home_sheet:'Manufacturer sheet',fort_sheet:'Manufacturer sheet'};
 C.images.forEach(i=>{ALT[i.key]=i.alt;KIND[i.key]=i.kind||'Rendering'});
 const assetAlt=a=>ALT[a]||a;
-const TAG=(()=>{const w=C.tagline.split(' '),l=w.pop();return esc(w.join(' '))+' <em>'+esc(l)+'</em>'})();
+const TAG=(()=>{const it=x=>esc(x).replace(/Well/g,'<i>Well</i>'),w=C.tagline.split(' '),l=w.pop();return it(w.join(' '))+' <em>'+it(l)+'</em>'})();
 const join=t=>String(t).split('\n').reduce((a,l)=>a?(a.endsWith('—')?a+l:a+' '+l):l,'');
 const brk=t=>String(t).split('\n').map(l=>l[0]==='§'?'<span class="pend">'+esc(l.slice(1))+'</span>':esc(l)).join('<br>');
 let di=0;const d=()=>'style="--d:'+(di++)+'"';
@@ -747,6 +750,9 @@ document.body.classList.toggle('core-only',coreOnly);tourUI();
 window.DECK={show:n=>show(n-1),setCompare,setDetail,setMotion,setReading,stop:stopTour,replay:()=>show(idx,{replay:true}),get current(){return idx+1},get data(){return C},get assets(){return ASSETS},all:()=>{setFull(true);show(idx,{replay:true})},ready:true};
 idx=Math.max(0,Math.min(limit()-1,desired));swap();updateChrome();
 if(params.has('read'))setReading(true);
+/* The PlayWell name is never set in capitals: in any uppercase label it keeps its own case, with Well in italic as in the logo. */
+function fixBrand(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),hits=[];let n;while(n=w.nextNode()){const e=n.parentElement;if(!e||!n.nodeValue.includes('PlayWell')||e.closest('.pw,script,style,textarea'))continue;if(getComputedStyle(e).textTransform==='uppercase')hits.push(n)}hits.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split('PlayWell').forEach((part,i)=>{if(i){const sp=document.createElement('span');sp.className='pw';sp.innerHTML='Play<i>Well</i>';f.appendChild(sp)}if(part)f.appendChild(document.createTextNode(part))});if(/flex|grid/.test(getComputedStyle(n.parentElement).display)){const wr=document.createElement('span');wr.appendChild(f);n.replaceWith(wr)}else n.replaceWith(f)})}
+fixBrand();let fbT;new MutationObserver(()=>{clearTimeout(fbT);fbT=setTimeout(fixBrand,60)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 </script>
 </body>
 </html>
